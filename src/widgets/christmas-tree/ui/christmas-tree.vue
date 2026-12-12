@@ -5,21 +5,23 @@ import koala from '@/widgets/christmas-tree/assets/koala.webp'
 import tree from '@/widgets/christmas-tree/assets/tree.webp'
 import { recapYear } from '@/widgets/christmas-tree/config/christmas-tree.config'
 import { useChristmasStatistics } from '@/widgets/christmas-tree/model/christmas-statistics'
-import MovieGift from '@/widgets/christmas-tree/ui/movie-gift.vue'
+import GiftBoostyCallout from '@/widgets/christmas-tree/ui/gift-boosty-callout.vue'
+import GiftBox from '@/widgets/christmas-tree/ui/gift-box.vue'
 import TreeGarland from '@/widgets/christmas-tree/ui/tree-garland.vue'
 import TreeOrnament from '@/widgets/christmas-tree/ui/tree-ornament.vue'
 
 const ornaments = useChristmasStatistics()
 const treeId = useId()
+const giftDetailsId = 'gift'
 const panel = useTemplateRef<HTMLElement>('panel')
 const details = useTemplateRef<HTMLElement>('details')
 const hoveredId = shallowRef<string>()
 const focusedId = shallowRef<string>()
 const pinnedId = shallowRef<string>()
 
-const activeOrnament = computed(() => {
-  const activeId = pinnedId.value ?? hoveredId.value ?? focusedId.value
-  return ornaments.value.find(({ id }) => id === activeId)
+const activeDetailsId = computed(() => {
+  if (hoveredId.value === giftDetailsId) return giftDetailsId
+  return pinnedId.value ?? hoveredId.value ?? focusedId.value
 })
 
 function dismissDetails() {
@@ -28,7 +30,7 @@ function dismissDetails() {
   pinnedId.value = undefined
 }
 
-function toggleOrnament(id: string) {
+function toggleDetails(id: string) {
   if (pinnedId.value === id) {
     dismissDetails()
     return
@@ -37,9 +39,16 @@ function toggleOrnament(id: string) {
   pinnedId.value = id
 }
 
+function leaveGiftFocus(event: FocusEvent) {
+  const next = event.relatedTarget
+  if (focusedId.value === giftDetailsId && !(next instanceof Node && panel.value?.contains(next))) {
+    focusedId.value = undefined
+  }
+}
+
 onClickOutside(panel, dismissDetails)
 
-watch(activeOrnament, () => {
+watch(activeDetailsId, () => {
   const activeDetails = details.value?.querySelector<HTMLElement>('.details-pane[aria-hidden="false"]')
   if (activeDetails) activeDetails.scrollTop = 0
 }, { flush: 'post' })
@@ -51,6 +60,8 @@ watch(activeOrnament, () => {
     class="christmas-tree"
     :aria-labelledby="`${treeId}-heading`"
     @keydown.esc="dismissDetails"
+    @pointerleave="hoveredId = undefined"
+    @focusout="leaveGiftFocus"
   >
     <header class="masthead">
       <p class="edition">
@@ -67,14 +78,20 @@ watch(activeOrnament, () => {
         v-for="ornament in ornaments"
         :key="ornament.id"
         :ornament="ornament"
-        :active="activeOrnament?.id === ornament.id"
+        :active="activeDetailsId === ornament.id"
         :pinned="pinnedId === ornament.id"
         :details-id="`${treeId}-details`"
         @preview="hoveredId = $event ? ornament.id : undefined"
         @focus-preview="focusedId = $event ? ornament.id : undefined"
-        @toggle="toggleOrnament(ornament.id)"
+        @toggle="toggleDetails(ornament.id)"
       />
-      <movie-gift @open="dismissDetails" />
+      <gift-box
+        :details-id="`${treeId}-details`"
+        :active="activeDetailsId === giftDetailsId"
+        @preview="hoveredId = giftDetailsId"
+        @focus-preview="focusedId = giftDetailsId"
+        @select="pinnedId = giftDetailsId"
+      />
     </div>
 
     <div class="details-frame">
@@ -83,7 +100,7 @@ watch(activeOrnament, () => {
           v-for="ornament in ornaments"
           :key="ornament.id"
           class="details-pane"
-          :aria-hidden="activeOrnament?.id !== ornament.id"
+          :aria-hidden="activeDetailsId !== ornament.id"
           :tabindex="pinnedId === ornament.id ? 0 : undefined"
           :aria-label="pinnedId === ornament.id ? 'Статистика на шаре' : undefined"
         >
@@ -99,8 +116,11 @@ watch(activeOrnament, () => {
           </p>
           <p v-if="ornament.caption" class="details-caption">{{ ornament.caption }}</p>
         </div>
-        <div class="details-pane" :aria-hidden="!!activeOrnament">
-          <p class="details-hint">Нажми на шар, чтобы узнать итоги, или открой подарок под ёлкой.</p>
+        <div class="details-pane details-pane--gift" :aria-hidden="activeDetailsId !== giftDetailsId">
+          <gift-boosty-callout />
+        </div>
+        <div class="details-pane" :aria-hidden="!!activeDetailsId">
+          <p class="details-hint">Нажми на шар или подарок, чтобы поздравить коалу с Новым годом!</p>
         </div>
       </div>
     </div>
@@ -251,6 +271,10 @@ watch(activeOrnament, () => {
 .details-pane:focus-visible {
   outline: 1px solid var(--foil);
   outline-offset: -2px;
+}
+
+.details-pane--gift {
+  text-align: center;
 }
 
 .details-label {

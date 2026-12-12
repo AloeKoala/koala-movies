@@ -8,10 +8,11 @@ export const orderPositions = [
   { x: 119, y: 139 },
   { x: 189, y: 144 },
   { x: 86, y: 194 },
+  { x: 150, y: 196 },
   { x: 225, y: 197 },
 ]
 export const ratingPositions = [
   { x: 155, y: 310 },
-  { x: 174, y: 246 },
+  { x: 182, y: 252 },
   { x: 249, y: 262 },
 ]
