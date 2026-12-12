@@ -1,4 +1,5 @@
 import type { HeaderLink } from '@/widgets/main-header';
+import { boostyUrl } from '@/shared/config/boosty';
 
 export const links: HeaderLink[] = [
     {
@@ -22,7 +23,7 @@ export const links: HeaderLink[] = [
     },
     {
         name: 'boosty.to/aloekoala',
-        href: 'https://boosty.to/aloekoala',
+        href: boostyUrl,
         icon: 'i-simple-icons:boosty',
         color: 'text-orange-500',
     },

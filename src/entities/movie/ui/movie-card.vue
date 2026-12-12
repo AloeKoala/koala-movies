@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import type { Movie } from '@/entities/movie';
 
-const props = defineProps<Movie & { isMobile: boolean }>();
+const props = defineProps<Omit<Movie, 'date'> & { date?: string; isMobile: boolean }>();
 
 const ratingColor = computed(() => {
     if (Number.isNaN(Number(props.rating))) return 'neutral';

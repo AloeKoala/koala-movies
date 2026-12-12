@@ -4,7 +4,7 @@ import { links } from '@/widgets/main-header';
 </script>
 
 <template>
-    <header class="grid justify-center items-center py-8">
+    <header class="grid justify-center items-center py-5 sm:py-8 [@media(max-height:32rem)]:py-3">
         <h1
             class="header__logo pr-8 justify-self-center text-4xl font-bold uppercase relative pointer-events-none dark:text-white"
         >
@@ -12,7 +12,7 @@ import { links } from '@/widgets/main-header';
         </h1>
 
         <ul
-            class="mt-auto flex w-full flex-col items-center justify-center gap-2 py-6 text-xs text-gray-500 sm:flex-row sm:justify-center sm:gap-4"
+            class="mt-auto grid w-full grid-cols-2 justify-items-center gap-2 py-4 text-xs text-gray-500 sm:flex sm:justify-center sm:gap-4 sm:py-6 [@media(max-height:32rem)]:py-2"
         >
             <li v-for="link in links" :key="link.name">
                 <a
