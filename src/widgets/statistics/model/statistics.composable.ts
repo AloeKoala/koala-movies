@@ -4,18 +4,31 @@ import { type Movie, movies as data } from '@/entities/movie'
 type StatisticsParams = {
   users: number
   movies: number
+  year?: number
+  includeTies?: boolean
 }
 
-export function useStatistics({ users, movies }: StatisticsParams) {
-  const moviesList = ref<Movie[]>(data)
+export function useStatistics({ users, movies, year, includeTies = false }: StatisticsParams) {
+  const catalogue = ref<Movie[]>(data)
+  const moviesList = computed(() => {
+    if (year === undefined) return catalogue.value
+    return catalogue.value.filter((movie) => movie.date?.startsWith(`${year}-`))
+  })
+
+  function withLimit<T>(items: T[], limit: number, score: (item: T) => number) {
+    const cutoff = items[limit - 1]
+    if (!includeTies || cutoff === undefined) return items.slice(0, limit)
+
+    return items.filter((item) => score(item) >= score(cutoff))
+  }
 
   const totalMovies = computed<number>(() => moviesList.value.length)
 
   const topMovies = computed<Movie[]>(() => {
-    return moviesList.value
+    const rankedMovies = moviesList.value
       .filter((movie) => Boolean(movie.chat) && !isNaN(Number(movie.chat)))
-      .sort((a, b) => (Number(b.chat) ?? 0) - (Number(a.chat) ?? 0))
-      .slice(0, movies)
+      .sort((a, b) => Number(b.chat) - Number(a.chat))
+    return withLimit(rankedMovies, movies, (movie) => Number(movie.chat))
   })
 
   const topUsers = computed<{ nick: string; count: number }[]>(() => {
@@ -32,10 +45,10 @@ export function useStatistics({ users, movies }: StatisticsParams) {
       })
     })
 
-    return Object.entries(nicknameCount)
+    const rankedUsers = Object.entries(nicknameCount)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, users)
       .map(([nick, count]) => ({ nick, count }))
+    return withLimit(rankedUsers, users, (user) => user.count)
   })
 
   return {

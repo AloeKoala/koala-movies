@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import DashboardTile from './dashboard-tile.vue'
 import background from '@/app/assets/images/background.webp'
-import character from '@/app/assets/images/character.webp'
+import cinemaSeat from '@/app/assets/images/cinema-seat.webp'
 
 defineProps<{ count: number }>()
 
@@ -18,7 +18,7 @@ bg.onload = () => (isLoadingBg.value = false)
 bg.src = background
 fg = new Image()
 fg.onload = () => (isLoadingFg.value = false)
-fg.src = character
+fg.src = cinemaSeat
 </script>
 
 <template>
@@ -56,7 +56,8 @@ fg.src = character
                 {{ count }}
             </p>
             <img
-                src="@/app/assets/images/character.webp"
+                :src="cinemaSeat"
+                alt=""
                 width="60%"
                 class="ml-auto mt-auto z-10 mr-1 mb-1"
             />

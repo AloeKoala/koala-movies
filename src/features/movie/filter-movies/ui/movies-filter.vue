@@ -187,16 +187,13 @@ watch(
     content: '';
     position: absolute;
     top: -1rem;
-    left: 50%;
-    right: 0;
+    inset-inline: -0.5rem;
     display: block;
-    width: 100vw;
     height: 60px;
     background-color: var(--ui-bg);
     border-bottom: 1px solid var(--ui-bg-elevated);
     opacity: 0;
     transition: opacity 0.3s ease;
-    transform: translateX(-50%);
     pointer-events: none;
 }
 
