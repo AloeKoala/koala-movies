@@ -6,7 +6,7 @@ import tree from '@/widgets/christmas-tree/assets/tree.webp'
 import { recapYear } from '@/widgets/christmas-tree/config/christmas-tree.config'
 import { useChristmasStatistics } from '@/widgets/christmas-tree/model/christmas-statistics'
 import GiftBoostyCallout from '@/widgets/christmas-tree/ui/gift-boosty-callout.vue'
-import MovieGift from '@/widgets/christmas-tree/ui/movie-gift.vue'
+import GiftBox from '@/widgets/christmas-tree/ui/gift-box.vue'
 import TreeGarland from '@/widgets/christmas-tree/ui/tree-garland.vue'
 import TreeOrnament from '@/widgets/christmas-tree/ui/tree-ornament.vue'
 
@@ -85,7 +85,7 @@ watch(activeDetailsId, () => {
         @focus-preview="focusedId = $event ? ornament.id : undefined"
         @toggle="toggleDetails(ornament.id)"
       />
-      <movie-gift
+      <gift-box
         :details-id="`${treeId}-details`"
         :active="activeDetailsId === giftDetailsId"
         @preview="hoveredId = giftDetailsId"
