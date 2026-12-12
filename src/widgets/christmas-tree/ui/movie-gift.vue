@@ -5,7 +5,8 @@ import UModal from '@nuxt/ui/components/Modal.vue'
 import { recapYear } from '@/widgets/christmas-tree/config/christmas-tree.config'
 import { useMovieGift } from '@/widgets/christmas-tree/model/use-movie-gift'
 
-const emit = defineEmits<{ open: [] }>()
+const { active } = defineProps<{ detailsId: string; active: boolean }>()
+const emit = defineEmits<{ preview: []; focusPreview: []; select: [] }>()
 const { movie, unwrap } = useMovieGift()
 const open = shallowRef(false)
 const opening = shallowRef(false)
@@ -18,10 +19,17 @@ const { start: finishOpening } = useTimeoutFn(() => {
   open.value = true
 }, 420, { immediate: false })
 
+function preview(event: PointerEvent) {
+  if (event.pointerType === 'mouse') emit('preview')
+}
+
+function focusPreview() {
+  if (trigger.value?.matches(':focus-visible')) emit('focusPreview')
+}
+
 function openGift() {
   if (opening.value || open.value) return
 
-  emit('open')
   if (movie.value || motion.value === 'reduce') {
     unwrap()
     open.value = true
@@ -32,6 +40,11 @@ function openGift() {
   opening.value = true
   finishOpening()
 }
+
+function activate() {
+  if (active) openGift()
+  emit('select')
+}
 </script>
 
 <template>
@@ -40,10 +53,14 @@ function openGift() {
     type="button"
     class="gift"
     :class="{ 'gift--opening': opening, 'gift--opened': movie && !opening }"
-    :aria-label="movie ? 'Посмотреть свой фильм снова' : 'Открыть подарок под ёлкой'"
-    :aria-disabled="opening"
-    aria-haspopup="dialog"
-    @click="openGift"
+    :aria-label="active ? 'Открыть подарок' : 'Подарок под ёлкой'"
+    :aria-controls="detailsId"
+    :aria-expanded="active"
+    :aria-haspopup="active ? 'dialog' : undefined"
+    :disabled="opening"
+    @pointerenter="preview"
+    @focus="focusPreview"
+    @click="activate"
   >
     <svg class="gift-art" viewBox="0 0 84 72" fill="none" aria-hidden="true">
       <defs>

@@ -51,7 +51,17 @@ function focus(event: FocusEvent) {
       :style="ornament.artwork ? { '--ornament-artwork': `url('${ornament.artwork}')` } : undefined"
       aria-hidden="true"
     >
-      <span v-if="!ornament.artwork && ornament.initial" class="glass-initial">
+      <svg v-if="ornament.color === 'gold'" class="glass-count" viewBox="0 0 32 32">
+        <text
+          x="16"
+          y="16"
+          text-anchor="middle"
+          dominant-baseline="central"
+          :textLength="Math.min(24, ornament.value.length * 9)"
+          lengthAdjust="spacingAndGlyphs"
+        >{{ ornament.value }}</text>
+      </svg>
+      <span v-else-if="!ornament.artwork && ornament.initial" class="glass-initial">
         {{ ornament.initial }}
       </span>
     </span>
@@ -128,6 +138,22 @@ function focus(event: FocusEvent) {
   font-weight: 700;
   line-height: 1;
   text-shadow: 0 1px 2px var(--glass-dark);
+}
+
+.glass-count {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  fill: #3e250e;
+  stroke: #fff4d280;
+  stroke-width: .45;
+  paint-order: stroke;
+  font-family: var(--font-amatic);
+  font-size: 24px;
+  font-weight: 700;
 }
 
 .glass::before {

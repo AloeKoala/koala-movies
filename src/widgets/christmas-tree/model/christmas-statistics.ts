@@ -98,7 +98,7 @@ export function useChristmasStatistics() {
       (count) => `Заказов: ${numberFormat.format(count)}`,
     ),
     ...rankedOrnaments(
-      topMovies.value.map(({ title, chat }) => ({
+      topMovies.value.slice(0, ratingPositions.length).map(({ title, chat }) => ({
         name: title,
         score: Number(chat),
         artwork: movieArtwork.get(title),
